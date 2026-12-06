@@ -11,7 +11,6 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.ScreenUtils;
 import java.util.Random;
 
-
 /** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
 public class Main implements ApplicationListener {
 
@@ -19,6 +18,10 @@ private Texture playerImage, volleyballImage;
 private Sprite player, volleyball;
 private SpriteBatch batch;
 private int score = 0;
+private boolean gameOver = false;
+private float volleyballSpeed = 1.0f;
+private float speedIncrease = 0.2f;
+
 
 
 
@@ -63,6 +66,7 @@ private int score = 0;
 }
 
     public void input() {
+
         float speed = 200; // can adjust, if viewport, use .2f 
         float delta = Gdx.graphics.getDeltaTime(); // for all hw frame rate
          if (Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
@@ -90,10 +94,10 @@ private int score = 0;
              System.out.println("Collision");
             volleyball.setPosition(num,400);
             score++;
-            Gdx.graphics.setTitle("Score: "+ score);
+            volleyballSpeed += speedIncrease;
+             Gdx.graphics.setTitle("Score: "+ score);
     
            }
-
 }
 
 
@@ -107,18 +111,26 @@ private int score = 0;
         player.draw(batch); 
         volleyball.draw(batch);          
         batch.end();
-        volleyball.translateY(-1);
+        volleyball.translateY(-volleyballSpeed);
+        if (volleyball.getY() < 0) {
+         gameOver = true;
+        }
 
 
         player.setX(MathUtils.clamp(player.getX(), 0, 
                              Gdx.graphics.getWidth() - player.getWidth()));
         player.setY(MathUtils.clamp(player.getY(), 0, 
                              Gdx.graphics.getHeight() - player.getHeight()));
-        
 
+    if (gameOver) {
+        batch.begin();
 
-    
+        batch.end();
+
+        Gdx.graphics.setTitle("GAME OVER! Final Score: " + score);
     }
+    }
+
 
     @Override
     public void pause() {
